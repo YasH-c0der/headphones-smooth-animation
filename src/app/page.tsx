@@ -1,101 +1,143 @@
-import Image from "next/image";
+"use client";
+
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import Navbar from "@/components/Navbar";
+import CanvasSequence from "@/components/CanvasSequence";
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const containerRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"],
+  });
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+  // Opacity transforms for each section based on comprehensive scroll map:
+  // Hero: 0 - 0.15
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.05, 0.15, 0.2], [1, 1, 0, 0]);
+  const heroY = useTransform(scrollYProgress, [0, 0.15], [0, -50]);
+
+  // Engineering: 0.15 - 0.40
+  const engOpacity = useTransform(scrollYProgress, [0.15, 0.25, 0.35, 0.4], [0, 1, 1, 0]);
+  const engX = useTransform(scrollYProgress, [0.15, 0.25], [-50, 0]);
+
+  // Noise Cancelling: 0.40 - 0.65
+  const ncOpacity = useTransform(scrollYProgress, [0.4, 0.5, 0.6, 0.65], [0, 1, 1, 0]);
+  const ncX = useTransform(scrollYProgress, [0.4, 0.5], [50, 0]);
+
+  // Sound: 0.65 - 0.85
+  const soundOpacity = useTransform(scrollYProgress, [0.65, 0.75, 0.8, 0.85], [0, 1, 1, 0]);
+  const soundY = useTransform(scrollYProgress, [0.65, 0.75], [50, 0]);
+
+  // Reassembly & CTA: 0.85 - 1.0
+  const ctaOpacity = useTransform(scrollYProgress, [0.85, 0.95, 1], [0, 1, 1]);
+  const ctaY = useTransform(scrollYProgress, [0.85, 0.95], [50, 0]);
+
+  return (
+    <main ref={containerRef} className="relative w-full bg-background" style={{ height: "500vh" }}>
+      <Navbar />
+
+      {/* Sticky Canvas Background */}
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
+         {/* Subtle radial gradient behind canvas for depth */}
+         <div className="absolute inset-0 bg-hero-gradient opacity-60 pointer-events-none" />
+         <CanvasSequence scrollContainerRef={containerRef} />
+      </div>
+
+      {/* Storytelling Overlays */}
+      <div className="absolute top-0 left-0 w-full h-[500vh] pointer-events-none">
+        
+        {/* 1. HERO (0 - 15%) */}
+        <section className="sticky top-0 h-screen w-full flex flex-col items-center justify-center text-center px-6">
+          <motion.div style={{ opacity: heroOpacity, y: heroY }} className="max-w-4xl pt-[40vh]">
+            <h1 className="text-5xl md:text-7xl font-bold tracking-tighter text-white mb-6 drop-shadow-2xl text-gradient bg-gradient-to-b from-white to-white/70">
+              Sony WH-1000XM6
+            </h1>
+            <h2 className="text-2xl md:text-3xl text-white/90 font-medium mb-4">
+              Silence, perfected.
+            </h2>
+            <p className="text-lg text-white/60 max-w-2xl mx-auto font-light">
+              Flagship wireless noise cancelling, re-engineered for a world that never stops.
+            </p>
+          </motion.div>
+        </section>
+
+        {/* 2. ENGINEERING REVEAL (15 - 40%) */}
+        <section className="sticky top-0 h-screen w-full flex flex-col justify-center items-start px-8 md:px-24">
+          <motion.div style={{ opacity: engOpacity, x: engX }} className="max-w-md pointer-events-auto">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">
+              Precision-engineered <br/><span className="text-gradient bg-primary-gradient">for silence.</span>
+            </h2>
+            <div className="space-y-6 text-lg text-white/60">
+              <p>Custom drivers, sealed acoustic chambers, and optimized airflow deliver studio-grade clarity.</p>
+              <p>Every component is tuned for balance, power, and comfort—hour after hour.</p>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* 3. NOISE CANCELLING (40 - 65%) */}
+        <section className="sticky top-0 h-screen w-full flex flex-col justify-center items-end px-8 md:px-24 text-right">
+          <motion.div style={{ opacity: ncOpacity, x: ncX }} className="max-w-md pointer-events-auto">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">
+              Adaptive noise cancelling, <br/>redefined.
+            </h2>
+            <ul className="space-y-6 text-lg text-white/60 flex flex-col items-end">
+              <li className="flex items-center gap-4">
+                 <span>Multi-microphone array listens in every direction.</span>
+                 <div className="w-1.5 h-1.5 rounded-full bg-electricCyan shadow-[0_0_10px_#00D6FF]"></div>
+              </li>
+              <li className="flex items-center gap-4">
+                 <span>Real-time noise analysis adjusts to your environment.</span>
+                 <div className="w-1.5 h-1.5 rounded-full bg-electricCyan shadow-[0_0_10px_#00D6FF]"></div>
+              </li>
+              <li className="flex items-center gap-4">
+                 <span>Your music stays pure—planes, trains, and crowds fade away.</span>
+                 <div className="w-1.5 h-1.5 rounded-full bg-electricCyan shadow-[0_0_10px_#00D6FF]"></div>
+              </li>
+            </ul>
+          </motion.div>
+        </section>
+
+        {/* 4. SOUND & UPSCALING (65 - 85%) */}
+        <section className="sticky top-0 h-screen w-full flex flex-col justify-end pb-32 items-center px-6 text-center">
+          <motion.div style={{ opacity: soundOpacity, y: soundY }} className="max-w-3xl glass-panel p-10 rounded-3xl pointer-events-auto">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+              Immersive, lifelike sound.
+            </h2>
+            <div className="space-y-4 text-lg text-white/70">
+              <p>High-performance drivers unlock detail, depth, and texture in every track.</p>
+              <p>AI-enhanced upscaling restores clarity to compressed audio, so every note feels alive.</p>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* 5. REASSEMBLY & CTA (85 - 100%) */}
+        <section className="sticky top-0 h-screen w-full flex flex-col items-center justify-end pb-24 text-center px-6">
+          <motion.div style={{ opacity: ctaOpacity, y: ctaY }} className="pointer-events-auto">
+            <h2 className="text-5xl md:text-6xl font-bold tracking-tight text-white mb-4">
+              Hear everything.<br/>
+              <span className="text-white/40">Feel nothing else.</span>
+            </h2>
+            <p className="text-xl text-sonyBlue font-medium mb-10">
+              WH-1000XM6. Designed for focus, crafted for comfort.
+            </p>
+            
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+              <button className="relative px-8 py-4 text-lg font-bold text-white bg-white/5 rounded-full hover:bg-white/10 transition-colors border border-white/20 hover:border-white/40 backdrop-blur-md">
+                Experience WH-1000XM6
+              </button>
+              <a href="#specs" className="text-white/60 hover:text-white transition-colors underline-offset-8 hover:underline">
+                See full specs
+              </a>
+            </div>
+            
+            <p className="mt-8 text-sm text-white/40 max-w-md mx-auto">
+              Engineered for airports, offices, and everything in between.
+            </p>
+          </motion.div>
+        </section>
+
+      </div>
+    </main>
   );
 }

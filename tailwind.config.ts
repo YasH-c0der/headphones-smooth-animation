@@ -9,8 +9,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        background: "#050505",
+        secondary: "#0A0A0C",
+        sonyBlue: "#0050FF",
+        electricCyan: "#00D6FF",
+      },
+      backgroundImage: {
+        "hero-gradient": "radial-gradient(circle, #050815 0%, #050505 100%)",
+        "primary-gradient": "linear-gradient(to right, #0050FF, #00D6FF)",
+      },
+      fontFamily: {
+        sans: ["var(--font-inter)", "sans-serif"],
       },
     },
   },
